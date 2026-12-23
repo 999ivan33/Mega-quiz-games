@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мега-Квиз: 12 тем / 360 вопросов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@500;800&family=Montserrat:wght@500;700;900&family=Oswald:wght@500;700&family=Philosopher:wght@700&family=Rajdhani:wght@600;700&family=Roboto:wght@500;900&family=Rubik:wght@500;800&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#111; --bg-panel:#1c1c1c; --bg-card:#252525; --text:#f0f0f0; --muted:#aaa; --accent:#00e5ff; --accent2:#ff0055; --border:#333; --font:'Montserrat',sans-serif; --radius:12px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); transition:background .35s,color .35s; min-height:100vh; padding-bottom:60px; }
+  .tabs-wrapper { position:sticky; top:0; z-index:100; background:rgba(0,0,0,.9); backdrop-filter:blur(10px); border-bottom:2px solid var(--border); padding:10px 12px; display:flex; gap:8px; overflow-x:auto; }
+  .tab-btn { display:inline-flex; align-items:center; gap:7px; background:var(--bg-card); color:var(--text); border:2px solid var(--border); padding:7px 12px; border-radius:8px; cursor:pointer; font-family:var(--font); font-weight:700; font-size:13px; white-space:nowrap; transition:.2s; }
+  .tab-btn:hover { border-color:var(--accent); transform:translateY(-1px); }
+  .tab-btn.active { background:var(--accent); color:#000; border-color:var(--accent); box-shadow:0 0 12px var(--accent); }
+  .tab-ico { width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .tab-ico svg { width:100%; height:100%; display:block; }
+  .container { max-width:960px; margin:24px auto; padding:0 16px; }
+  .quiz-header { position:relative; background:var(--bg-panel); border:2px solid var(--border); border-radius:var(--radius); margin-bottom:20px; overflow:hidden; box-shadow:0 10px 28px rgba(0,0,0,.55); }
+  .banner-wrap { position:relative; width:100%; height:165px; background:var(--bg-card); overflow:hidden; }
+  .banner-img { width:100%; height:100%; object-fit:cover; display:block; }
+  .banner-fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:radial-gradient(circle at 20% 30%,var(--accent),transparent 55%),radial-gradient(circle at 80% 70%,var(--accent2),transparent 55%),linear-gradient(135deg,var(--bg-card),var(--bg-panel)); opacity:.92; }
+  .banner-fallback svg { width:100%; height:100%; }
+  .banner-overlay { position:absolute; inset:0; background:linear-gradient(to top,var(--bg-panel) 6%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.12) 100%); pointer-events:none; }
+  .header-content { position:relative; z-index:2; display:flex; gap:16px; align-items:flex-end; padding:0 20px; margin-top:-48px; background:linear-gradient(to top,var(--bg-panel) 82%,transparent); }
+  .logo-box { width:100px; height:100px; flex-shrink:0; border-radius:var(--radius); background:var(--bg-card); border:3px solid var(--accent); box-shadow:0 6px 22px rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; overflow:hidden; padding:6px; }
+  .logo-img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+  .logo-fallback { display:none; width:100%; height:100%; align-items:center; justify-content:center; }
+  .logo-fallback svg { width:100%; height:100%; display:block; }
+  .header-info { flex:1; min-width:0; padding-top:54px; padding-bottom:6px; }
+  .quiz-badge { display:inline-block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; background:var(--accent2); color:#fff; padding:3px 8px; border-radius:5px; margin-bottom:6px; }
+  .quiz-header h1 { font-size:25px; color:var(--accent); margin-bottom:5px; letter-spacing:.4px; line-height:1.15; }
+  .quiz-header p { color:var(--muted); font-size:14px; line-height:1.4; }
+  .header-bottom { padding:12px 20px 18px; background:var(--bg-panel); }
+  .progress-bar-wrap { background:#000; height:10px; border-radius:99px; overflow:hidden; border:1px solid var(--border); }
+  .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s; }
+  .progress-text { margin-top:6px; font-size:13px; font-weight:700; color:var(--accent); }
+  @media (max-width:600px) { .banner-wrap{height:125px} .header-content{margin-top:-34px;padding:0 12px;gap:10px} .logo-box{width:74px;height:74px} .header-info{padding-top:38px} .quiz-header h1{font-size:20px} .header-bottom{padding:10px 12px 14px} }
+  .q-card { background:var(--bg-card); border:2px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:14px; transition:border-color .2s; }
+  .q-card:hover { border-color:var(--accent); }
+  .q-title { font-size:16px; font-weight:700; margin-bottom:12px; line-height:1.4; }
+  .q-num { color:var(--accent); margin-right:6px; }
+  .options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:640px) { .options{grid-template-columns:1fr} }
+  .opt-btn { background:var(--bg-panel); color:var(--text); border:2px solid var(--border); padding:10px 14px; border-radius:8px; text-align:left; cursor:pointer; font-family:var(--font); font-size:14px; font-weight:600; transition:.15s; }
+  .opt-btn:hover { border-color:var(--accent); }
+  .opt-btn.selected { border-color:var(--accent); background:rgba(255,255,255,.08); box-shadow:0 0 8px var(--accent); }
+  .opt-btn.correct { background:#14532d !important; border-color:#22c55e !important; color:#fff; }
+  .opt-btn.wrong { background:#7f1d1d !important; border-color:#ef4444 !important; color:#fff; }
+  .submit-area { text-align:center; margin:26px 0; }
+  .submit-btn { background:var(--accent); color:#000; border:none; padding:14px 32px; font-size:18px; font-weight:900; font-family:var(--font); border-radius:10px; cursor:pointer; text-transform:uppercase; letter-spacing:1px; box-shadow:0 0 20px var(--accent); transition:.2s; }
+  .submit-btn:hover { transform:scale(1.03); filter:brightness(1.1); }
+  .reset-btn { background:transparent; color:var(--muted); border:2px solid var(--border); padding:10px 20px; border-radius:8px; cursor:pointer; margin-left:12px; font-family:var(--font); font-weight:700; }
+  .reset-btn:hover { color:var(--text); border-color:var(--text); }
+  .result-box { display:none; background:var(--bg-panel); border:3px solid var(--accent); border-radius:var(--radius); padding:24px; margin-top:20px; text-align:center; box-shadow:0 0 30px rgba(0,0,0,.7); }
+  .result-score { font-size:36px; font-weight:900; color:var(--accent); margin-bottom:8px; }
+  .result-rank { font-size:22px; font-weight:800; color:var(--accent2); margin:12px 0; text-transform:uppercase; }
+  .result-desc { font-size:15px; color:var(--text); max-width:650px; margin:0 auto; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div class="tabs-wrapper" id="tabsBar"></div>
+
+<div class="container">
+  <div class="quiz-header">
+    <div class="banner-wrap">
+      <img id="bannerImg" class="banner-img" alt="Баннер">
+      <div class="banner-fallback" id="bannerFallback"></div>
+      <div class="banner-overlay"></div>
+    </div>
+    <div class="header-content">
+      <div class="logo-box" id="logoBox">
+        <img id="logoImg" class="logo-img" alt="Логотип">
+        <div class="logo-fallback" id="logoFallback"></div>
+      </div>
+      <div class="header-info">
+        <div class="quiz-badge" id="quizBadge">Квиз • 30 вопросов</div>
+        <h1 id="quizTitle">Загрузка...</h1>
+        <p id="quizSubtitle"></p>
+      </div>
+    </div>
+    <div class="header-bottom">
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-text" id="progressText">Отвечено: 0 / 30</div>
+    </div>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="submit-area">
+    <button class="submit-btn" id="submitBtn" onclick="finishQuiz()">Завершить квиз и узнать уровень лора</button>
+    <button class="reset-btn" onclick="resetCurrentQuiz()">Сбросить</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <div class="result-score" id="resScore"></div>
+    <div class="result-rank" id="resRank"></div>
+    <div class="result-desc" id="resDesc"></div>
+  </div>
+</div>
+
+<script>
+const QUIZZES = {
+
+  rust: {
+    name: "Rust",
+    badge: "Facepunch Studios • Выживание",
+    subtitle: "30 вопросов выше среднего: рейды, крафт, монументы, ключ-карты, Bradley/Heli и механики выживания.",
+    bannerUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/e/ea/Rust_vector_logo.svg",
+    tabSvg: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="#1c1c1c" stroke="#ce422b" stroke-width="2"/><path d="M8 17V7h4.5a3 3 0 010 6H10" fill="none" stroke="#ce422b" stroke-width="2.5"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="8" fill="#1c1c1c" stroke="#ce422b" stroke-width="3"/><path d="M18 48V16h14a9 9 0 010 18h-8" fill="none" stroke="#ce422b" stroke-width="5" stroke-linecap="round"/><text x="32" y="58" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="9" fill="#f0f0f0">RUST</text></svg>',
+    theme: { bg:"#0d0d0d", bgPanel:"#1a1a1a", bgCard:"#242424", text:"#f0f0f0", muted:"#a0a0a0", accent:"#ce422b", accent2:"#e05a3a", border:"#3a3a3a", font:"'Oswald', sans-serif", radius:"4px" },
+    ranks: [
+      { min:0, name:"Голый на пляже", desc:"Лор-уровень: Вы просыпаетесь с камнем в руках и не знаете, где ближайший монумент." },
+      { min:9, name:"Выживший первой ночи", desc:"Лор-уровень: Умеете крафтить шалаш и кирку, но рейд-механики пока кажутся магией." },
+      { min:16, name:"Инженер-рейдер", desc:"Лор-уровень: Знаете, сколько ракет нужно на стену, и как работает апкип." },
+      { min:23, name:"Ветеран вайпа", desc:"Лор-уровень: Понимаете тайминги монументов, ключ-карты и тактики против Bradley/Heli." },
+      { min:28, name:"Легенда Facepunch (Хранитель острова)", desc:"Лор-уровень: Вы знаете Rust как разработчики — от рецептов до скрытых механик." }
+    ],
+    questions: [
+      ["Какой инструмент быстрее всего добывает древесину?", "Цепная пила", "Железный топор", "Каменный топор", "Кирка", 0],
+      ["Сколько ракет нужно, чтобы уничтожить каменную стену (Stone Wall)?", "4", "2", "8", "16", 0],
+      ["Сколько сатчелей нужно, чтобы взорвать металлическую дверь (Metal Door)?", "4", "2", "9", "12", 0],
+      ["Сколько ракет нужно для рейда на стену из высококачественного металла (HQM Wall)?", "16", "8", "24", "4", 0],
+      ["Для чего в первую очередь нужна сера (Sulfur)?", "Для крафта взрывчатки (C4, ракеты)", "Для топлива в печах", "Для медикаментов", "Для электроники", 0],
+      ["Что такое «чиппер» (Chinook 47)?", "Транспортный вертолёт, сбрасывающий элитный лут над монументами", "Вооружённый вертолёт атаки", "Редкое животное", "Ракетная установка", 0],
+      ["Где спавнится Bradley (БРДМ)?", "На Launch Site", "На Oil Rig", "В Military Tunnels", "В Bandit Camp", 0],
+      ["Какая ключ-карта нужна для доступа к луту на Large Oil Rig?", "Красная (Red)", "Зелёная (Green)", "Синяя (Blue)", "Не нужна", 0],
+      ["Сколько ключ-карт нужно, чтобы пройти полный маршрут на Large Oil Rig?", "3 (зелёная, синяя, красная)", "1", "2", "5", 0],
+      ["Что происходит с вашим трупом после смерти?", "Он остаётся, пока его не обыщут или не истечёт таймер", "Мгновенно исчезает", "Остаётся 5 минут", "Превращается в мусорный мешок", 0],
+      ["Какой ресурс нужен для крафта ткани (Cloth)?", "Растения (Hemp)", "Дерево", "Камень", "Металлическая руда", 0],
+      ["Сколько дерева нужно для крафта копья (Spear)?", "300", "100", "50", "600", 0],
+      ["Сколько ткани и дерева нужно для крафта лука (Bow)?", "50 ткани и 200 дерева", "100 ткани и 100 дерева", "20 ткани и 300 дерева", "10 ткани и 50 дерева", 0],
+      ["Что такое «ханико́мбинг» (honeycombing) в строительстве базы?", "Создание внешнего слоя из треугольных фундаментов для защиты от рейдов", "Крафт мёда", "Установка турелей", "Копка подкопа", 0],
+      ["Какой тип фундамента чаще всего используется для ханико́мбинга?", "Треугольный (Triangle Foundation)", "Квадратный", "Круглый", "Ромбовидный", 0],
+      ["Сколько сатчелей нужно, чтобы взорвать каменную стену (Stone Wall)?", "10", "4", "16", "2", 0],
+      ["Сколько сатчелей нужно для рейда на гаражную дверь (Garage Door)?", "9", "4", "15", "6", 0],
+      ["Что такое «Monument Blockers» в обновлении Breach and Clear?", "Препятствия в монументах, замедляющие ранний доступ к луту", "Блокировка входа в игру", "Защита баз от рейдов", "Новый тип оружия", 0],
+      ["Через сколько реальных часов Monument Blocker начинает разрушаться сам?", "24 часа", "12 часов", "48 часов", "6 часов", 0],
+      ["Как рассчитывается апкип (upkeep) для групп в Rust?", "С дополнительным налогом за количество игроков в базе", "Фиксированно для всех", "Только за количество дверей", "Без изменений", 0],
+      ["Сколько игроков в базе не облагаются дополнительным налогом на апкип?", "4", "2", "6", "8", 0],
+      ["Какой ресурс нужен для крафта пороха (Gunpowder)?", "Сера и уголь", "Дерево и камень", "Металл и ткань", "Жир и кожа", 0],
+      ["Что такое «Eoka» в Rust?", "Самодельный пистолет, который часто даёт осечку", "Взрывчатка", "Тип двери", "Монумент", 0],
+      ["Сколько секунд занимает крафт Eoka?", "30 секунд", "10 секунд", "60 секунд", "5 секунд", 0],
+      ["Сколько HQM стоит куб HQM (HQM Cube)?", "138 HQM", "100 HQM", "200 HQM", "50 HQM", 0],
+      ["Какой монумент содержит красную ключ-карту?", "Military Tunnels", "Bandit Camp", "Outpost", "Fishing Village", 0],
+      ["Что даёт синяя ягода (Blueberry) из ящиков с едой?", "Восстанавливает 30 сытости (saturation)", "Лечит 50 HP", "Даёт радиацию", "Ускоряет бег", 0],
+      ["Что такое «TC» (Tool Cupboard) в Rust?", "Шкаф, блокирующий строительство и определяющий радиус апкипа", "Торговый автомат", "Турель", "Кровать для респавна", 0],
+      ["Какой ресурс получается при переработке металлической руды (Metal Ore)?", "Металлические обломки", "Сера", "Ткань", "Дерево", 0],
+      ["Что означает «wipe» в Rust?", "Плановая очистка сервера (сброс прогресса)", "Взрыв базы", "Смерть персонажа", "Рейд на монумент", 0]
+    ]
+  },
+
+  dota2: {
+    name: "Dota 2",
+    badge: "Valve • MOBA",
+    subtitle: "30 вопросов максимальной сложности: формулы брони и байбека, тайминги рун, патч 7.42 и итоги The International 2026.",
+    bannerUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Dota_2_logo.svg",
+    tabSvg: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="#1c1c1c" stroke="#ce422b" stroke-width="2"/><path d="M8 17V7h4.5a3 3 0 010 6H10" fill="none" stroke="#ce422b" stroke-width="2.5"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="8" fill="#1c1c1c" stroke="#ce422b" stroke-width="3"/><path d="M18 48V16h14a9 9 0 010 18h-8" fill="none" stroke="#ce422b" stroke-width="5" stroke-linecap="round"/><text x="32" y="58" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="9" fill="#f0f0f0">DOTA 2</text></svg>',
+    theme: { bg:"#0d0d0d", bgPanel:"#1a1a1a", bgCard:"#242424", text:"#f0f0f0", muted:"#a0a0a0", accent:"#ce422b", accent2:"#e05a3a", border:"#3a3a3a", font:"'Oswald', sans-serif", radius:"4px" },
+    ranks: [
+      { min:0, name:"Herald (Новичок)", desc:"Лор-уровень: Вы ещё не знаете, что байбек стоит 200 + нетворс/13, и путаете тайминги рун." },
+      { min:9, name:"Guardian (Страж)", desc:"Лор-уровень: Знаете базовые формулы, но патч 7.42 с его «предметной мощью» пока в новинку." },
+      { min:16, name:"Crusader (Рыцарь)", desc:"Лор-уровень: Уверенно ориентируетесь в таймингах, экономике и изменениях Рошана." },
+      { min:23, name:"Master (Мастер)", desc:"Лор-уровень: Ваши знания математики Dota 2 близки к аналитике профессионального уровня." },
+      { min:28, name:"Immortal / Легенда The International", desc:"Лор-уровень: Вы знаете Dota 2 как разработчик Valve и читаете патчи на несколько шагов вперёд." }
+    ],
+    questions: [
+      ["Какая формула расчёта снижения физического урона от брони верна для Dota 2?", "(0.06 × броня) / (1 + 0.06 × броня)", "(0.05 × броня) / (1 + 0.05 × броня)", "(0.07 × броня) / (1 + 0.07 × броня)", "броня / 100", 0],
+      ["Сколько опыта получает противник за добивание (deny) крипа?", "50%", "0%", "25%", "100%", 0],
+      ["Какова формула стоимости байбека (выкупа)?", "200 + нетворс / 13", "100 + уровень × уровень × 1.5", "200 + нетворс / 10", "100 + нетворс / 13", 0],
+      ["В какое время появляются первые руны воды (Water Runes)?", "2:00 и 4:00", "0:00 и 2:00", "4:00 и 6:00", "6:00 и 8:00", 0],
+      ["С какого времени появляются руны силы (Power Runes) и с какой периодичностью?", "С 6:00 каждые 2 минуты", "С 4:00 каждые 3 минуты", "С 6:00 каждые 3 минуты", "С 8:00 каждые 2 минуты", 0],
+      ["Как часто появляются руны мудрости (Wisdom Runes) в патче 7.42?", "Каждые 7 минут, начиная с 7:00", "Каждые 5 минут, начиная с 5:00", "Каждые 10 минут, начиная с 10:00", "Каждые 3 минуты, начиная с 6:00", 0],
+      ["С какой периодичностью появляются руны богатства (Bounty Runes) после 0:00?", "Каждые 4 минуты", "Каждые 5 минут", "Каждые 3 минуты", "Каждые 6 минут", 0],
+      ["Какое минимальное время возрождения Рошана в патче 7.42?", "5 минут", "8 минут", "11 минут", "3 минуты", 0],
+      ["В какое время в патче 7.42 впервые появляется Мучитель (Tormentor)?", "15:00", "20:00", "10:00", "12:00", 0],
+      ["Какой новый предмет гарантированно выпадает с Мучителя (Tormentor)?", "Greater Horn of Battle", "Aegis of the Immortal", "Refresher Shard", "Aghanim's Blessing", 0],
+      ["Что делает предмет Greater Horn of Battle?", "Призывает волну мегакрипов на всех трёх линиях", "Даёт бессмертие на 5 секунд", "Мгновенно уничтожает вражеские башни", "Увеличивает золото за крипов на 50%", 0],
+      ["Что произошло с пассивным золотом в патче 7.42?", "Пассивный доход больше не растёт со временем", "Пассивный доход увеличен на 20%", "Пассивный доход зависит от уровня героя", "Пассивный доход отменён", 0],
+      ["Какая формула расчёта «предметной мощи» (item power) используется по умолчанию для атак героев?", "100%", "75%", "50%", "125%", 0],
+      ["Сколько брони снижает Desolator у героя с 4-м уровнем чарования «Эволюция» (+20% предметной мощи)?", "7.2", "6.0", "7.8", "5.4", 0],
+      ["Какой новый герой был добавлен в Dota 2 в декабре 2026 года?", "Bex & Bogg", "Largo", "Kez", "Ringmaster", 0],
+      ["Какова основная характеристика героя Bex & Bogg?", "Интеллект", "Сила", "Ловкость", "Универсальный", 0],
+      ["Как называется ультимейт героя Bex & Bogg?", "The Howling Mass", "Engorge", "Cosmic Horror", "Rolling Doom", 0],
+      ["Какая команда выиграла The International 2026?", "Team Spirit", "Team Vision", "Team Falcons", "Gaimin Gladiators", 0],
+      ["С каким счётом Team Spirit победила в гранд-финале TI 2026?", "3:2", "3:1", "3:0", "2:3", 0],
+      ["Какое достижение установила Team Spirit на TI 2026?", "Первая команда с тремя титулами TI", "Первая команда, выигравшая TI без поражений", "Самая молодая команда-чемпион", "Первая команда из СНГ в финале", 0],
+      ["Сколько зарядов имеет Glyph of Fortification в патче 7.42?", "2", "1", "3", "4", 0],
+      ["Каков радиус агрессии крипов при атаке вражеского героя?", "500", "300", "700", "1000", 0],
+      ["При каком проценте здоровья можно добить (deny) вражескую башню?", "10%", "25%", "50%", "5%", 0],
+      ["Сколько магического сопротивления даёт 1 очко интеллекта в патче 7.42?", "0.1%", "0.05%", "0.125%", "0.2%", 0],
+      ["Сколько здоровья даёт 1 очко силы в патче 7.42?", "20", "22", "18", "25", 0],
+      ["Что происходит с Aegis of the Immortal, если Рошан возрождается до истечения таймера?", "Aegis исчезает", "Таймер продлевается", "Aegis остаётся у героя", "Aegis превращается в Refresher Shard", 0],
+      ["Какой тип руны восстанавливает здоровье и ману в течение нескольких секунд?", "Regeneration (Регенерация)", "Haste (Ускорение)", "Arcane (Магическая)", "Invisibility (Невидимость)", 0],
+      ["Сколько предметной мощи (item power) имеют иллюзии от руны иллюзий в патче 7.42?", "40%", "20%", "60%", "100%", 0],
+      ["Какой максимальный процент отражения урона (reflect) может достигнуть Мучитель после нескольких смертей?", "30%", "15%", "50%", "75%", 0]
+    ]
+  },
+
+  cs2: {
+    name: "Counter-Strike 2",
+    badge: "Valve • Тактический шутер",
+    subtitle: "30 вопросов максимальной сложности: точные цифры урона, экономика, механика гранат, маппул 2026 и киберспорт.",
+    bannerUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Counter-Strike_2_logo.svg",
+    tabSvg: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="#1c1c1c" stroke="#00e5ff" stroke-width="2"/><path d="M8 17V7h4.5a3 3 0 010 6H10" fill="none" stroke="#00e5ff" stroke-width="2.5"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="8" fill="#1c1c1c" stroke="#00e5ff" stroke-width="3"/><path d="M18 48V16h14a9 9 0 010 18h-8" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/><text x="32" y="58" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="9" fill="#f0f0f0">CS2</text></svg>',
+    theme: { bg:"#0d0d0d", bgPanel:"#161616", bgCard:"#202020", text:"#f0f0f0", muted:"#a0a0a0", accent:"#00e5ff", accent2:"#ff0055", border:"#333333", font:"'Oswald', sans-serif", radius:"4px" },
+    ranks: [
+      { min:0, name:"Silver I (Серебро)", desc:"Лор-уровень: Вы ещё не вышли из Сильвера и путаете лосс-бонус с зарплатой." },
+      { min:9, name:"Gold Nova (Золото)", desc:"Лор-уровень: Знаете базовые раскидки, но точные цифры урона и экономики пока ускользают." },
+      { min:16, name:"Master Guardian (Мастер-хранитель)", desc:"Лор-уровень: Уверенно читаете экономику и помните тайминги гранат." },
+      { min:23, name:"Supreme Master First Class", desc:"Лор-уровень: Ваши знания математики CS2 близки к профессиональному уровню." },
+      { min:28, name:"Global Elite / Легенда Major", desc:"Лор-уровень: Вы знаете CS2 как аналитик HLTV — от бронепробития до киберспорта." }
+    ],
+    questions: [
+      ["Каково базовое бронепробитие (armor penetration) у AK-47 в CS2?", "70%", "77.5%", "85%", "97.5%", 1],
+      ["Каков базовый урон одного выстрела M4A4?", "28", "30", "33", "36", 2],
+      ["Какой множитель урона в голову действует для большинства винтовок?", "2.0x", "2.5x", "3.0x", "4.0x", 3],
+      ["Каково базовое бронепробитие AWP?", "85%", "90%", "97.5%", "100%", 2],
+      ["Сколько базового урона наносит Desert Eagle?", "53", "57", "62", "70", 2],
+      ["Каков максимальный денежный лимит на счету игрока в соревновательном режиме?", "$12 000", "$14 000", "$16 000", "$20 000", 2],
+      ["Сколько получает каждый игрок проигравшей команды за первый проигранный раунд?", "$1 400", "$1 900", "$2 400", "$3 400", 1],
+      ["Каков максимальный размер лосс-бонуса за один раунд?", "$2 900", "$3 400", "$3 900", "$4 200", 1],
+      ["Сколько денег получает команда за победу, если бомба взорвана или разминирована?", "$3 250", "$3 500", "$3 000", "$3 750", 1],
+      ["Какую награду за убийство даёт AWP?", "$100", "$300", "$600", "$900", 0],
+      ["Какова награда за убийство из дробовика Nova?", "$300", "$600", "$900", "$1 500", 2],
+      ["Сколько денег получает игрок за убийство ножом?", "$300", "$600", "$900", "$1 500", 3],
+      ["Какой из карт НЕ входит в активный маппул CS2 в 2026 году?", "Ancient", "Cache", "Overpass", "Nuke", 2],
+      ["Какая карта была добавлена в активный маппул в июле 2026, заменив Overpass?", "Train", "Cache", "Cobblestone", "Anubis", 1],
+      ["Сколько примерно длится дымовая граната в CS2 до рассеивания?", "10 секунд", "14 секунд", "18 секунд", "22 секунды", 2],
+      ["Сколько времени горит зажигательная граната на стороне CT?", "5 секунд", "7 секунд", "9 секунд", "12 секунд", 0],
+      ["Сколько времени горит коктейль Молотова на стороне T?", "5 секунд", "7 секунд", "9 секунд", "12 секунд", 1],
+      ["Что происходит, если дымовая граната падает на огонь от молотова?", "Дым мгновенно рассеивается", "Огонь тушится", "Происходит взрыв", "Ничего не меняется", 1],
+      ["Какая граната при детонации наносит урон и может рассеивать дым?", "Flashbang", "Smoke", "HE Grenade", "Decoy", 2],
+      ["Сколько времени занимает закладка бомбы (C4)?", "3 секунды", "4 секунды", "5 секунд", "6 секунд", 1],
+      ["Сколько времени занимает разминирование без дефузер-кита?", "5 секунд", "7 секунд", "10 секунд", "12 секунд", 2],
+      ["Сколько времени занимает разминирование с дефузер-китом?", "3 секунды", "5 секунд", "7 секунд", "10 секунд", 1],
+      ["Каков стартовый рейтинг (CS Rating) в Premier после калибровки?", "0", "1 000", "5 000", "10 000", 0],
+      ["Какой максимальный уровень можно достичь на FACEIT?", "Level 8", "Level 9", "Level 10", "Level 12", 2],
+      ["Какая команда выиграла PGL Major Singapore 2026?", "NAVI", "FURIA", "FaZe Clan", "Team Vitality", 1],
+      ["Кто был признан MVP турнира PGL Major Singapore 2026?", "s1mple", "molodoy", "ZywOo", "NiKo", 1],
+      ["Какое нововведение CS2 отвечает за точную регистрацию выстрелов и движения?", "Sub-tick update", "Source 2", "Volumetric smokes", "Premier mode", 0],
+      ["Как называется система банов и выбора карт перед матчем в Premier?", "Map veto", "Random map", "Map pick", "Map ban", 0],
+      ["Сколько раундов в основное время матча в формате MR12?", "16", "24", "30", "15", 1],
+      ["Какой тип гранаты создаёт визуальную и звуковую имитацию выстрелов?", "Flashbang", "Smoke", "HE Grenade", "Decoy", 3]
+    ]
+  },
+
+  standoff2: {
+    name: "Standoff 2",
+    badge: "Axlebolt • Тактический шутер",
+    subtitle: "30 вопросов выше среднего: карты, тайминги, экономика и арсенал мобильного шутера.",
+    bannerUrl: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+    logoUrl: "",
+    tabSvg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#ffb703" stroke-width="2"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5" stroke="#ffb703" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#fb8500"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><polygon points="32,4 58,16 58,48 32,60 6,48 6,16" fill="#15202b" stroke="#ffb703" stroke-width="3"/><circle cx="32" cy="28" r="12" fill="none" stroke="#ffb703" stroke-width="2.5"/><path d="M32 12v8M32 36v8M16 28h8M40 28h8" stroke="#fb8500" stroke-width="2.5"/><text x="32" y="54" text-anchor="middle" font-family="Rajdhani,sans-serif" font-weight="700" font-size="14" fill="#ffb703">ST2</text></svg>',
+    theme: { bg:"#0d131a", bgPanel:"#15202b", bgCard:"#1b2838", text:"#e6f1ff", muted:"#8da2b8", accent:"#ffb703", accent2:"#fb8500", border:"#2a3f54", font:"'Rajdhani', sans-serif", radius:"6px" },
+    ranks: [
+      { min:0, name:"Новобранец полигона", desc:"Лор-уровень: Вы только прошли обучение и путаете дефузер с бомбой." },
+      { min:9, name:"Боец быстрого реагирования", desc:"Лор-уровень: Уверенно держите AKR и знаете раскидки на Sandstone." },
+      { min:16, name:"Ветеран спецопераций", desc:"Лор-уровень: Понимаете экономику раундов, тайминги дыма и роль AWM." },
+      { min:23, name:"Мастер тактики / Полупро", desc:"Лор-уровень: Ваши знания карт и урона сопоставимы с игроками Legend." },
+      { min:28, name:"Гранд-Мастер Axlebolt", desc:"Лор-уровень: Вы знаете игру как создатели и читаете раунд на 5 шагов вперёд." }
+    ],
+    questions: [
+      ["Какая карта в Standoff 2 является вариацией Dust2?", "Sandstone", "Province", "Zone 9", "Rust", 0],
+      ["Сколько секунд длится закладка бомбы (C4) в соревновательном режиме?", "35 сек", "40 сек", "45 сек", "30 сек", 1],
+      ["Сколько времени занимает разминирование без дефузер-кита?", "5 сек", "7 сек", "10 сек", "12 сек", 2],
+      ["Сколько занимает разминирование с дефузер-китом?", "2 сек", "5 сек", "7 сек", "10 сек", 1],
+      ["Какое базовое время горения дымовой гранаты?", "10 сек", "15 сек", "18 сек", "22 сек", 2],
+      ["Сколько урона в голову наносит AWM при наличии шлема?", "99", "100+ (летальный)", "85", "70", 1],
+      ["Каков размер магазина у AKR (АК)?", "20", "25", "30", "35", 2],
+      ["Какая карта переносит игроков в средневековый замок?", "Citadel", "Bakara", "Province", "Hanami", 0],
+      ["Какая карта оформлена в японской тематике с сакурой?", "Breeze", "Hanami", "Colony", "Bazaar", 1],
+      ["Какая карта представляет тропический пляж с пиратским кораблём?", "Breeze", "Sandstone", "Dune", "Rust", 0],
+      ["На какой карте действие происходит на заброшенном промышленном объекте с поездами?", "Rust", "Province", "Zone 9", "Terminal", 0],
+      ["Какая карта разворачивается вокруг порта с контейнерами?", "Zone 9", "Citadel", "Bakara", "Hanami", 0],
+      ["Какая карта имеет пустынный восточный базар?", "Bazaar", "Dune", "Sandstone", "Colony", 0],
+      ["Какая карта посвящена космической колонии будущего?", "Colony", "Citadel", "Redline", "Breeze", 0],
+      ["Сколько урона в тело наносит выстрел из AWM?", "100", "115", "130", "85", 2],
+      ["Какая винтовка имеет встроенный глушитель и высокую точность?", "M4", "AKR", "FAMAS", "SCAR", 0],
+      ["Какой пистолет убивает в голову без шлема с одного выстрела?", "Desert Eagle (Deagle)", "Glock", "P350", "Five-Seven", 0],
+      ["Какой дробовик позволяет вести полуавтоматический огонь?", "F/S", "M40", "UMP", "MP5", 0],
+      ["Сколько денег начисляется за победу в раунде при закладке/разминировании?", "$3250", "$3500", "$2700", "$4000", 1],
+      ["Сколько денег дают за проигранный раунд 1-2 подряд (базовый лосс-бонус)?", "$1400", "$1900", "$2400", "$2900", 0],
+      ["Что такое «эко-раунд» (Eco round)?", "Раунд без закупки дорогого оружия для экономии", "Раунд только с ножом", "Раунд с AWM", "Раунд без брони", 0],
+      ["Сколько длится раунд по таймеру до взрыва бомбы?", "1 мин 30 сек", "1 мин 55 сек", "2 мин 10 сек", "1 мин 45 сек", 1],
+      ["Каков максимальный ранг в рейтинговом режиме Standoff 2?", "Легенда (Grand)", "Global Elite", "Supreme", "Diamond", 0],
+      ["Какой пистолет-пулемёт ценится за высокий темп стрельбы и низкую цену?", "MP5", "M40", "FAMAS", "SCAR", 0],
+      ["Какая винтовка является снайперской с продольно-скользящим затвором?", "M40", "FAMAS", "AKR", "M4", 0],
+      ["Какой шлем защищает от ваншота в голову из большинства пистолетов?", "Тяжёлый/Кевларовый шлем", "Только бронежилет", "Маска", "Никакой", 0],
+      ["Сколько секунд действует ослепление от флешбенга максимально?", "1.5 сек", "2.5 сек", "4.5 сек", "6 сек", 2],
+      ["Что происходит при тимкилле (убийстве союзника) в соревновательном матче?", "Штраф по деньгам и урон/кик", "Ничего", "Бонус к опыту", "Выдача AWM", 0],
+      ["Что такое «спрей» (spray) в механике стрельбы?", "Контроль отдачи очередью по паттерну", "Прыжок со стрельбой", "Стрельба с двух рук", "Смена оружия на бегу", 0],
+      ["Какую роль выполняет граната Flashbang?", "Ослепляет и оглушает игроков в радиусе", "Наносит прямой урон", "Создаёт стену дыма", "Поджигает территорию", 0]
+    ]
+  },
+
+  mw3: {
+    name: "CoD: Modern Warfare 3",
+    badge: "Infinity Ward / Sledgehammer • 2011",
+    subtitle: "30 вопросов выше среднего по классической CoD: MW3 (2011): кампания, карты, страйк-пакеты и оружие.",
+    bannerUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/115300/header.jpg",
+    logoUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/115300/logo.png",
+    tabSvg: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="#1f2421" stroke="#84a98c" stroke-width="2"/><text x="12" y="15" text-anchor="middle" font-size="8" font-family="Oswald,sans-serif" font-weight="700" fill="#e07a5f">MW3</text></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="6" width="56" height="52" rx="4" fill="#1f2421" stroke="#84a98c" stroke-width="3"/><path d="M32 12l14 8v12c0 10-6 16-14 20-8-4-14-10-14-20V20z" fill="none" stroke="#e07a5f" stroke-width="2.5"/><text x="32" y="39" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="16" fill="#ecebe4">MW3</text></svg>',
+    theme: { bg:"#141615", bgPanel:"#1f2421", bgCard:"#282e2a", text:"#ecebe4", muted:"#9aa39b", accent:"#84a98c", accent2:"#e07a5f", border:"#3d4540", font:"'Oswald', sans-serif", radius:"4px" },
+    ranks: [
+      { min:0, name:"Рекрут учебки", desc:"Лор-уровень: Вы ещё не прошли «Operation Kingfish» и путаете Макарова с Шепардом." },
+      { min:9, name:"Оперативник SAS", desc:"Лор-уровень: Знаете ключевых персонажей Task Force 141 и базу карт." },
+      { min:16, name:"Боец Delta Force", desc:"Лор-уровень: Разбираетесь в страйк-пакетах, MOAB и тактике на Dome/Hardhat." },
+      { min:23, name:"Офицер спецназа TF 141", desc:"Лор-уровень: Помните детали операций в Праге, Гамбурге и Сьерра-Леоне." },
+      { min:28, name:"Капитан Прайс (Легенда MW3)", desc:"Лор-уровень: «Эта мразь никогда не увидит нашего конца» — вы знаете MW3 наизусть." }
+    ],
+    questions: [
+      ["Кто является главным антагонистом MW3 (2011)?", "Владимир Макаров", "Шепард", "Закаев", "Барков", 0],
+      ["Как называется отряд, штурмующий отель в Праге?", "Delta Force", "Task Force 141", "SEAL Team 6", "Spetsnaz", 0],
+      ["Кто убивает Владимира Макарова в финале?", "Капитан Прайс", "Соуп Мактавиш", "Николай", "Юрий", 0],
+      ["Как зовут бывшего напарника Макарова, помогающего Прайсу?", "Юрий", "Николай", "Камаров", "Воршевский", 0],
+      ["Сколько игроков поддерживает мультиплеер MW3 (2011) максимум?", "12", "16", "18", "24", 2],
+      ["Сколько убийств подряд нужно для вызова MOAB?", "20", "25", "30", "15", 1],
+      ["В каком страйк-пакете находится награда MOAB?", "Assault (Штурм)", "Support (Поддержка)", "Specialist (Специалист)", "Вне пакетов", 0],
+      ["Сколько убийств нужно для полного закрытия Specialist Strike Package?", "6", "8", "10", "12", 1],
+      ["Какая награда Support Pack глушит радары и технику?", "EMP System", "Stealth Bomber", "Juggernaut Recon", "Escort Airdrop", 0],
+      ["На какой карте в центре терминала застрявший пассажирский самолёт?", "Terminal", "Hardhat", "Dome", "Seatown", 0],
+      ["На какой карте действия на стройплощадке в Нью-Йорке?", "Hardhat", "Carbon", "Bootleg", "Fallen", 0],
+      ["Какая карта представляет купол/стадион в пустыне?", "Dome", "Bakaara", "Outpost", "Village", 0],
+      ["Какая карта разворачивается в лондонском метро и на улицах Лондона?", "Underground", "Lockdown", "Piazza", "Liberation", 0],
+      ["В какой стране происходит миссия «Goalpost»?", "Германия (Гамбург)", "Чехия (Прага)", "Франция (Париж)", "Индия", 0],
+      ["В какой стране разворачивается операция «Iron Lady» в Гималаях?", "Индия", "Пакистан", "Непал", "Китай", 0],
+      ["В какой африканской стране происходит «Back on the Grid»?", "Сьерра-Леоне", "Сомали", "Египет", "Ливия", 0],
+      ["Какого президента РФ похищает Макаров?", "Борис Воршевский", "Романов", "Алферов", "Закаев", 0],
+      ["Как зовут африканского полевого командира в MW3?", "Ваабс (Waraabe)", "Закхей", "Халед", "Аль-Фулани", 0],
+      ["Какая винтовка считается одной из самых стабильных с магазином 30 патронов?", "ACR 6.8", "FAD", "CM901", "M16A4", 0],
+      ["Какой пистолет-пулемёт с Akimbo стал культовым в мультиплеере?", "FMG9", "MP7", "P90", "UMP45", 0],
+      ["Какая DLC-снайперская винтовка имеет высокий урон и продольно-скользящий затвор?", "MSR", "Intervention", "Barrett .50cal", "Dragunov", 0],
+      ["Какой перк позволяет носить два основных оружия?", "Overkill", "Sleight of Hand", "Scavenger", "Stalker", 0],
+      ["Какой перк ускоряет перезарядку?", "Sleight of Hand", "Quickdraw", "Steady Aim", "Extreme Conditioning", 0],
+      ["Какая карта расположена у побережья с маяком и деревянными домами?", "Seatown", "Mission", "Resistance", "Village", 0],
+      ["Какая карта представляет парижские улочки и кафе?", "Resistance", "Piazza", "Liberation", "Foundation", 0],
+      ["Какая карта находится в африканской деревне с рынком?", "Mission", "Bakaara", "Outpost", "Downturn", 0],
+      ["Какая карта расположена в финансовом районе/переходе Нью-Йорка?", "Downturn", "Exchange", "Overwatch", "Interchange", 0],
+      ["Как называется финальная миссия, где Прайс и Юрий преследуют Макарова в Дубае?", "Dust to Dust", "Iron Lady", "Down the Rabbit Hole", "Blood Brothers", 0],
+      ["Кто из Delta Force погибает после взрыва в операции в Праге?", "Сэндмен (Sandman)", "Гринч", "Трак", "Фрост", 0],
+      ["Какая система наград не сбрасывает счётчик убийств после смерти?", "Support Strike Package", "Assault Strike Package", "Specialist", "Killstreak", 0]
+    ]
+  },
+
+  beamng: {
+    name: "BeamNG.drive",
+    badge: "Camshaft Software • Soft-body",
+    subtitle: "30 вопросов выше среднего: мягкотельная физика, автопарк, карты, узлы и моды симулятора.",
+    bannerUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/284160/header.jpg",
+    logoUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/284160/logo.png",
+    tabSvg: '<svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3" fill="none" stroke="#ff6b00" stroke-width="2"/><circle cx="18" cy="17" r="3" fill="none" stroke="#00a8ff" stroke-width="2"/><path d="M6 14l6-8 6 8" stroke="#ff6b00" stroke-width="2" fill="none"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="8" fill="#1e1e1e" stroke="#ff6b00" stroke-width="3"/><path d="M14 42L24 24l8 10 8-14 10 22" fill="none" stroke="#ff6b00" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="#00a8ff"/><circle cx="40" cy="20" r="3" fill="#00a8ff"/><text x="32" y="53" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#fff">BEAMNG</text></svg>',
+    theme: { bg:"#121212", bgPanel:"#1e1e1e", bgCard:"#292929", text:"#f5f5f5", muted:"#a0a0a0", accent:"#ff6b00", accent2:"#00a8ff", border:"#3a3a3a", font:"'JetBrains Mono', monospace", radius:"4px" },
+    ranks: [
+      { min:0, name:"Краш-тест дамми", desc:"Лор-уровень: Вы разбиваете машины об стену Gridmap без понимания физики узлов." },
+      { min:9, name:"Пилот-испытатель", desc:"Лор-уровень: Знаете основные машины Gavril и Ibishu, умеете включать Slow Motion." },
+      { min:16, name:"Инженер-конструктор", desc:"Лор-уровень: Понимаете разницу между узлами (nodes) и балками (beams), тюните подвеску." },
+      { min:23, name:"Специалист по пассивной безопасности", desc:"Лор-уровень: Знаете все карты, DLC-бренды и физические нюансы деформации." },
+      { min:28, name:"Бог физики Soft-body (Camshaft)", desc:"Лор-уровень: Вы сами можете проектировать моды и знаете историю BeamNG от Rigs of Rods." }
+    ],
+    questions: [
+      ["Какая студия разрабатывает BeamNG.drive?", "Camshaft Software", "SCS Software", "Kunos Simulazioni", "Turn 10", 0],
+      ["На какой технологии основана симуляция мягких тел?", "Собственный soft-body движок (на идеях Rigs of Rods)", "Nvidia PhysX", "Havok", "Unreal Chaos", 0],
+      ["Как называется базовая технология деформации кузова?", "Soft-body physics", "Rigid-body physics", "Cloth physics", "Raytracing", 0],
+      ["Какой пикап является одним из самых старых и культовых?", "Gavril D-Series", "Ibishu Covet", "Hirochi Sunburst", "ETK K-Series", 0],
+      ["Как называется японский мини-пикап/кей-кар с мотором сзади?", "Ibishu Pigeon", "Autobello Piccolina", "Gavril Barstow", "Cherrier Vivace", 0],
+      ["Какой хэтчбек от Ibishu стал символом ранних версий?", "Ibishu Covet", "Ibishu 200BX", "Soliad Wendover", "Bruckell Bastion", 0],
+      ["Какой автомобиль является классическим американским маслкаром 60-х?", "Gavril Barstow", "Gavril D-Series", "Hirochi Sunburst", "ETK 800-Series", 0],
+      ["Какой японский спортивный седан/универсал есть в игре?", "Hirochi Sunburst", "Cherrier FCV", "Autobello Piccolina", "Wentward DT40L", 0],
+      ["Какой французский хэтчбек представлен в BeamNG.drive?", "Cherrier FCV", "Gavril H-Series", "ETK K-Series", "Bruckell LeGran", 0],
+      ["Какой итальянский микрокар 60-х с маленькими колёсами есть в игре?", "Autobello Piccolina", "Ibishu Pigeon", "Soliad Lansdale", "Gavril Barstow", 0],
+      ["Какой немецкий премиум-бренд с индексом K-Series есть в BeamNG?", "ETK K-Series", "Bruckell Bastion", "Cherrier Vivace", "Hirochi e-SBR", 0],
+      ["Какой современный американский маслкар с V8 выпущен под брендом Bruckell?", "Bruckell Bastion", "Gavril Barstow", "Soliad Wendover", "ETK 800-Series", 0],
+      ["Как называется классический полноразмерный седан 70-х от Soliad?", "Soliad Wendover", "Soliad Lansdale", "Bruckell LeGran", "Gavril Grand Marshal", 0],
+      ["Какая карта представляет полигон с внедорожными скалами?", "Johnson Valley", "Utah", "Italy", "Gridmap", 0],
+      ["Какая карта знаменита красными каньонами?", "Utah", "West Coast USA", "Small Island", "Industrial", 0],
+      ["Какая базовая карта является крупнейшей и включает шоссе, город и горные дороги?", "West Coast, USA", "Italy", "Utah", "Gridmap", 0],
+      ["Какая плоская карта используется для чистых краш-тестов?", "Gridmap", "Small Island", "Johnson Valley", "Industrial", 0],
+      ["Какая карта представляет европейский горный остров с серпантинами?", "Italy", "West Coast, USA", "Utah", "Industrial", 0],
+      ["Как называется небольшая тестовая карта с кольцевой дорогой?", "Small Island", "Gridmap", "Industrial", "Automation Test Track", 0],
+      ["Что представляет собой «Node grabber»?", "Инструмент захвата и перемещения узлов физики", "Лебедка для эвакуации", "Домкрат", "Скрипт для ремонта", 0],
+      ["Что такое «Beam» в физической модели автомобиля?", "Связь/жёсткость между двумя узлами (nodes)", "Кузовная панель", "Амортизатор", "Тормозной диск", 0],
+      ["Как называется режим сценариев с заданиями?", "Scenarios", "Freeroam", "Career", "Convoy", 0],
+      ["Какая утилита позволяет замедлять время для изучения деформаций?", "Slow Motion (Time scale)", "Photo Mode", "Replay Editor", "Debug Tool", 0],
+      ["Как называется менеджер пользовательских модификаций?", "Repo (Repository)", "Steam Workshop Only", "ModHub", "Nexus", 0],
+      ["Что происходит при критическом разрыве несущих beams?", "Кузов складывается/отрываются детали", "Машина мгновенно исчезает", "Включается автопилот", "Ничего", 0],
+      ["Какой тип привода можно настроить в меню трансмиссии?", "FWD, RWD, AWD", "Только RWD", "Только AWD", "Только FWD", 0],
+      ["Что такое «Automation Test Track»?", "Совместная карта с игрой Automation: The Car Company Tycoon", "Карта для дрифта", "Трасса Формулы-1", "Полигон для танков", 0],
+      ["Какая система позволяет настраивать жёсткость пружин и амортизаторов в гараже?", "Tuning / Parts menu", "Paint menu", "AI menu", "Map editor", 0],
+      ["Какой автобус/грузовик выпущен под брендом Wentward?", "Wentward DT40L", "Gavril T-Series", "Bruckell LeGran", "ETK 800-Series", 0],
+      ["Что показывает индикатор G-Force в краш-тестах?", "Перегрузки, действующие на автомобиль/манекен", "Расход топлива", "Уровень масла", "Температуру шин", 0]
+    ]
+  },
+
+  rodinarp: {
+    name: "Rodina RP",
+    badge: "Role Play • Правила и фракции",
+    subtitle: "30 вопросов выше среднего: DM, RK, PG, MG, FearRP, фракции и механики Родины RP.",
+    bannerUrl: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80",
+    logoUrl: "",
+    tabSvg: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/><path d="M12 6v10" stroke="#ef4444" stroke-width="2"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><path d="M32 4l24 9v18c0 14-10 23-24 29C18 54 8 45 8 31V13z" fill="#1e293b" stroke="#3b82f6" stroke-width="3"/><rect x="19" y="18" width="26" height="6" fill="#fff"/><rect x="19" y="24" width="26" height="6" fill="#3b82f6"/><rect x="19" y="30" width="26" height="6" fill="#ef4444"/><text x="32" y="50" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="13" fill="#f1f5f9">RP</text></svg>',
+    theme: { bg:"#0f172a", bgPanel:"#1e293b", bgCard:"#273549", text:"#f1f5f9", muted:"#94a3b8", accent:"#3b82f6", accent2:"#ef4444", border:"#334155", font:"'Rubik', sans-serif", radius:"8px" },
+    ranks: [
+      { min:0, name:"Нарушитель / НонРП Новичок", desc:"Лор-уровень: Вы постоянно получаете мут и варн за MG и RK на спавне." },
+      { min:9, name:"Стажёр / Законопослушный гражданин", desc:"Лор-уровень: Знаете базовые правила чата /b и ПДД, но путаете тонкости FearRP." },
+      { min:16, name:"Опытный игрок фракции", desc:"Лор-уровень: Понимаете разницу IC/OOC, ролевой отыгрыш /me и /do." },
+      { min:23, name:"Лидер / Смотрящий за порядком", desc:"Лор-уровень: Идеально знаете регламент сервера, правила ограблений и арестов." },
+      { min:28, name:"Страж Родины RP (Легенда сервера)", desc:"Лор-уровень: Эталонный ролевик, чей отыгрыш соответствует высшим чинам администрации." }
+    ],
+    questions: [
+      ["Что означает аббревиатура RP в названии сервера?", "Role Play (ролевая игра)", "Real Physics", "Rapid Pace", "Rocket Power", 0],
+      ["Что означает правило DM (Deathmatch)?", "Убийство/атака игрока без ролевой причины", "Отыгрыш смерти по сценарию", "Дуэль на арене", "Погоня полиции", 0],
+      ["Что означает правило RK (Revenge Kill)?", "Возвращение и месть после смерти до истечения таймера", "Возрождение на базе", "Убийство свидетеля", "Вызов на дуэль", 0],
+      ["Что означает правило PG (Powergaming)?", "Нереалистичные действия, навязывание отыгрыша без шанса на ответ", "Мощная прокачка авто", "Использование VIP-привилегий", "Стрельба с двух рук", 0],
+      ["Что означает правило MG (Metagaming)?", "Использование внеигровой информации в игре", "Использование мегафона", "Групповой чат фракции", "Торговля на рынке", 0],
+      ["Что означает правило FearRP?", "Страх за жизнь персонажа под угрозой оружия", "Страх высоты", "Запрет на полёты", "Боязнь полиции", 0],
+      ["Что означает правило NLR (New Life Rule)?", "Забывание обстоятельств прошлой жизни после смерти", "Правило нового ника", "Смена фракции", "Новый аккаунт", 0],
+      ["Что означает NonRP?", "Действия, невозможные или нелогичные в реальной жизни", "Новый игрок", "Отказ от игры", "Торговля", 0],
+      ["Что такое «Байт» (Bait) на РП серверах?", "Провокация игрока на нарушение правил", "Оскорбление в /b", "Обман на деньги", "Угон машины", 0],
+      ["Что означают понятия IC и OOC?", "In Character (в роли) и Out of Character (вне роли)", "Внутриигровой и внеигровой чат", "Игрок и админ", "День и ночь", 0],
+      ["В каком чате ведётся внеигровое (OOC) общение?", "/b", "/me", "/do", "/r", 0],
+      ["Какая команда описывает ролевое действие от первого лица?", "/me", "/b", "/try", "/pm", 0],
+      ["Какая команда описывает обстановку или реакцию окружения?", "/do", "/b", "/me", "/ad", 0],
+      ["Какая фракция обеспечивает соблюдение ПДД и выдачу прав?", "ГИБДД / ДПС", "МВД/УВД", "Больница", "СМИ", 0],
+      ["Какая фракция отвечает за медицинскую помощь и медсправки?", "Больница / Минздрав", "ГИБДД", "Прокуратура", "Армия", 0],
+      ["Что такое «Зелёная зона» на РП сервере?", "Территория, где запрещены любые агрессивные действия", "Лесополоса", "Зона отдыха админов", "Место работы дальнобойщиков", 0],
+      ["Что такое «Деморган» (Джаил)?", "Тюремное заключение за нарушение правил или законов", "Больница", "Автомойка", "Армия", 0],
+      ["Что запрещено правилом VDM (Vehicle Deathmatch)?", "Использование машины как оружия без причины", "Езду на красный", "Дрифт", "Буксировку", 0],
+      ["Что означает TK (Team Kill)?", "Убийство члена своей команды/фракции", "Убийство таксиста", "Таран", "Взрыв бомбы", 0],
+      ["Какой документ необходим для управления легальным транспортом?", "Водительские права", "Лицензия на оружие", "Военный билет", "Медкнижка", 0],
+      ["Где обычно получают лицензию на оружие?", "В госструктурах (МВД/ГИБДД) после медсправки и экзамена", "В магазине 24/7", "У мафии", "В автошколе", 0],
+      ["Что такое «АФК» (AFK)?", "Отсутствие игрока за клавиатурой (Away From Keyboard)", "Атака фракции", "Автоматический транспорт", "Армейский склад", 0],
+      ["Что такое «Биндер»?", "Сторонняя программа/макрос для быстрого ввода команд", "Мод на машины", "Скин оружия", "Рация", 0],
+      ["Какое наказание грозит за разглашение паролей/читов или багоюз?", "Бан аккаунта", "Мут 5 минут", "Предупреждение", "Ничего", 0],
+      ["Что означает правило «НонРП поведение в полиции/фракции»?", "Запрет вести себя не по уставу и нарушать субординацию", "Запрет на погони", "Запрет на рацию", "Запрет на арест", 0],
+      ["Что такое «Ролевая ситуация»?", "Событие, развивающееся по законам реальной логики", "Скрипт админа", "Режим Deathmatch", "Забег на скорость", 0],
+      ["Можно ли начинать перестрелку без предварительного отыгрыша угрозы?", "Нет, это нарушение DM", "Да, всегда", "Только ночью", "Только на машине", 0],
+      ["Что такое «Общак» (казна фракции/семьи)?", "Общий банк организации", "Личный сейф", "Штраф стоянка", "Рюкзак игрока", 0],
+      ["Что означает «Мут» от администрации?", "Запрет на отправку сообщений в чат на время", "Заглушение звука игры", "Блокировка дверей", "Отключение микрофона", 0],
+      ["Как называется главный принцип ролевого сервера?", "Реалистичный отыгрыш жизни персонажа", "Максимальное количество убийств", "Сбор донатов", "Гонки без правил", 0]
+    ]
+  },
+
+  ets2: {
+    name: "Euro Truck Simulator 2",
+    badge: "SCS Software • Дальнобойщики",
+    subtitle: "30 вопросов выше среднего: тягачи, DLC-регионы, трансмиссия, ретардер, AdBlue и логистика.",
+    bannerUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/227300/header.jpg",
+    logoUrl: "https://cdn.cloudflare.steamstatic.com/steam/apps/227300/logo.png",
+    tabSvg: '<svg viewBox="0 0 24 24"><rect x="2" y="9" width="12" height="8" rx="1" fill="#1c2541" stroke="#ffd166" stroke-width="2"/><path d="M14 11h5l3 4v2h-8z" fill="#1c2541" stroke="#06d6a0" stroke-width="2"/><circle cx="7" cy="18" r="2" fill="#ffd166"/><circle cx="18" cy="18" r="2" fill="#ffd166"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="8" fill="#1c2541" stroke="#ffd166" stroke-width="3"/><rect x="10" y="22" width="28" height="16" rx="2" fill="#25365c" stroke="#ffd166" stroke-width="2"/><path d="M38 26h10l6 8v4H38z" fill="#25365c" stroke="#06d6a0" stroke-width="2"/><circle cx="19" cy="42" r="5" fill="#0b132b" stroke="#ffd166" stroke-width="2.5"/><circle cx="46" cy="42" r="5" fill="#0b132b" stroke="#ffd166" stroke-width="2.5"/><text x="32" y="17" text-anchor="middle" font-family="Rajdhani,sans-serif" font-weight="700" font-size="12" fill="#ffd166">ETS2</text></svg>',
+    theme: { bg:"#0b132b", bgPanel:"#1c2541", bgCard:"#25365c", text:"#ffffff", muted:"#9db4d6", accent:"#ffd166", accent2:"#06d6a0", border:"#3a506b", font:"'Rajdhani', sans-serif", radius:"10px" },
+    ranks: [
+      { min:0, name:"Курьер на фургоне", desc:"Лор-уровень: Вы ещё не купили свой первый тягач и путаете ретардер с ручником." },
+      { min:9, name:"Дальнобойщик-стажёр", desc:"Лор-уровень: Знаете базовые грузовики и умеете соблюдать режим отдыха." },
+      { min:16, name:"Профи-дальнобойщик", desc:"Лор-уровень: Ориентируетесь в DLC-картах Европы и тонкостях шасси 6x4." },
+      { min:23, name:"Трансъевропейский логист", desc:"Лор-уровень: Знаете все бренды, мосты, паромы и особенности World of Trucks." },
+      { min:28, name:"Магнат логистики Europort", desc:"Лор-уровень: Ваш стаж и знание дорог Европы сравнимы с разработчиками SCS." }
+    ],
+    questions: [
+      ["Какая компания разрабатывает Euro Truck Simulator 2?", "SCS Software", "Giants Software", "Camshaft", "Playground Games", 0],
+      ["Какой шведский тягач славится двигателями V8?", "Scania (R/S)", "Volvo FH", "MAN TGX", "DAF XF", 0],
+      ["Какой шведский конкурент Scania имеет серию FH?", "Volvo", "Iveco", "Renault", "Mercedes-Benz", 0],
+      ["Какой немецкий бренд представлен тягачами TGX/TGS?", "MAN", "DAF", "Scania", "Iveco", 0],
+      ["Какой немецкий бренд со звездой выпускает Actros?", "Mercedes-Benz", "MAN", "Volvo", "Renault", 0],
+      ["Какой нидерландский бренд тягачей есть в игре?", "DAF", "Scania", "MAN", "Iveco", 0],
+      ["Какой итальянский бренд грузовиков представлен в ETS2?", "Iveco", "DAF", "ETK", "Renault", 0],
+      ["Какой французский тягач имеет кабину Magnum и серию T?", "Renault", "Peugeot", "Citroen", "Volvo", 0],
+      ["Какое DLC добавляет страны Скандинавии?", "Scandinavia", "Going East!", "Vive la France !", "Italia", 0],
+      ["Какое DLC посвящено Франции?", "Vive la France !", "Iberia", "Italia", "Beyond the Baltic Sea", 0],
+      ["Какое DLC добавляет Италию?", "Italia", "Iberia", "West Balkans", "Road to the Black Sea", 0],
+      ["Какое DLC добавляет Балтию и запад России?", "Beyond the Baltic Sea", "Heart of Russia", "Going East!", "Scandinavia", 0],
+      ["Какое DLC добавляет Румынию, Болгарию и Турцию?", "Road to the Black Sea", "West Balkans", "Greece", "Iberia", 0],
+      ["Какое DLC добавляет Испанию и Португалию?", "Iberia", "Vive la France !", "Italia", "West Balkans", 0],
+      ["Какое DLC посвящено Западным Балканам?", "West Balkans", "Road to the Black Sea", "Greece", "Beyond the Baltic Sea", 0],
+      ["Что такое ретардер (Retarder)?", "Вспомогательная тормозная система (замедлитель)", "Круиз-контроль", "Сцепление", "Турбокомпрессор", 0],
+      ["Какую жидкость необходимо заливать в бак AdBlue?", "Мочевину (водный раствор мочевины)", "Бензин", "Антифриз", "Тормозную жидкость", 0],
+      ["Сколько осей имеет шасси 6x4?", "3 оси", "2 оси", "4 оси", "5 осей", 0],
+      ["Зачем используют шасси 6x2 с подъёмной осью?", "Для манёвренности и экономии топлива пустым", "Для бездорожья", "Для гонок", "Для перевозки танков", 0],
+      ["Какое ограничение скорости для грузовиков по умолчанию (ЕС)?", "90 км/ч", "80 км/ч", "110 км/ч", "70 км/ч", 0],
+      ["Что нужно делать водителю каждые ~9-11 часов игрового времени?", "Отдыхать (спать в отеле/на парковке)", "Мыть машину", "Менять масло", "Заправлять AdBlue", 0],
+      ["Как называется кооперативный мультиплеерный режим?", "Convoy", "TruckersMP", "Online Co-op", "Road Together", 0],
+      ["Какой сервис позволяет отслеживать грузы и выполнять онлайн-контракты?", "World of Trucks", "Europort", "TruckBook", "ETS Online", 0],
+      ["Какой мост соединяет Данию и Швецию в DLC Scandinavia?", "Эресуннский мост (Øresund Bridge)", "Большой Бельт", "Мост Золотые Ворота", "Мост Акаси", 0],
+      ["Что означает маркировка груза ADR?", "Опасный груз (классы опасности)", "Скоропортящийся груз", "Негабарит", "Хрупкий груз", 0],
+      ["Как называется система повреждений и износа в ETS2?", "Damage / Износ и деформация", "Health bar", "Crash engine", "Wear simulator", 0],
+      ["Какая страна является родиной бренда Scania?", "Швеция", "Германия", "Финляндия", "Норвегия", 0],
+      ["Какой груз считается сверхтяжёлым (Heavy Cargo)?", "Спецтехника/трансформаторы/локомотивы массой десятки тонн", "Паллеты с молоком", "Коробки с одеждой", "Цветы", 0],
+      ["Что произойдёт при постоянном торможении только ножной системой на спуске?", "Перегрев тормозов и отказ (нужен ретардер/моторный тормоз)", "Ускорение", "Поломка фар", "Ничего", 0],
+      ["Какую группу стран добавило DLC Going East! в 2013 году?", "Польшу, Чехию, Словакию, Венгрию", "Испанию", "Норвегию", "Грецию", 0]
+    ]
+  },
+
+  duftapotheke: {
+    name: "Анна Руэ: Аптека ароматов",
+    badge: "Книжная серия • Die Duftapotheke",
+    subtitle: "30 вопросов выше среднего по серии «Аптека ароматов»: сюжет, герои, эссенции и тайны.",
+    bannerUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80",
+    logoUrl: "",
+    tabSvg: '<svg viewBox="0 0 24 24"><path d="M10 3h4v5l4 9a2 2 0 01-2 3H8a2 2 0 01-2-3l4-9z" fill="#322445" stroke="#e0aaff" stroke-width="2"/><circle cx="12" cy="15" r="2" fill="#ff758f"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="10" fill="#251b33" stroke="#e0aaff" stroke-width="3"/><path d="M26 12h12v10l8 20a5 5 0 01-5 7H23a5 5 0 01-5-7l8-20z" fill="#322445" stroke="#e0aaff" stroke-width="2.5"/><circle cx="32" cy="42" r="5" fill="#ff758f"/><path d="M18 18l4 4M46 18l-4 4" stroke="#ff758f" stroke-width="2"/><text x="32" y="57" text-anchor="middle" font-family="Philosopher,serif" font-size="9" fill="#f7effc">АРОМАТЫ</text></svg>',
+    theme: { bg:"#1a1423", bgPanel:"#251b33", bgCard:"#322445", text:"#f7effc", muted:"#bfa8d4", accent:"#e0aaff", accent2:"#ff758f", border:"#4a3565", font:"'Philosopher', serif", radius:"14px" },
+    ranks: [
+      { min:0, name:"Прохожий из Гейдельберга", desc:"Лор-уровень: Вы ещё не почувствовали запах золотистого тумана и не нашли старую аптеку." },
+      { min:9, name:"Ученик аптекаря-стажёра", desc:"Лор-уровень: Знаете Луцию, Элиана и Матса, но путаете свойства редких эссенций." },
+      { min:16, name:"Нюхач ароматов / Хранитель тайн", desc:"Лор-уровень: Помните сюжетные повороты книг 1-3 и законы резонанса запахов." },
+      { min:23, name:"Мастер-парфюмер Эссенций", desc:"Лор-уровень: Разбираетесь в коварных планах Дюмона и структуре всех книг цикла." },
+      { min:28, name:"Наследник Аптеки Ароматов", desc:"Лор-уровень: Вы достойны управлять волшебной аптекой и распознаёте любой аромат по одному вдоху." }
+    ],
+    questions: [
+      ["Кто является автором книжной серии «Аптека ароматов»?", "Анна Руэ", "Джоан Роулинг", "Корнелия Функе", "Керстин Гир", 0],
+      ["Как зовут главную героиню цикла?", "Луция Альвенштейн", "Мия Дюмон", "Элоиза Винтер", "Ширли Шнайдер", 0],
+      ["Как называется родовое поместье семьи Луции?", "Поместье Альвенштейн", "Замок Дюмон", "Вилла Матс", "Особняк Ширли", 0],
+      ["В каком немецком городе находится поместье Альвенштейнов?", "Гейдельберг", "Берлин", "Мюнхен", "Гамбург", 0],
+      ["Как зовут младшего брата Луции?", "Бенни", "Матс", "Элиан", "Феликс", 0],
+      ["Как зовут соседского мальчика и помощника Луции?", "Матс", "Бенни", "Себастьян", "Леон", 0],
+      ["Кто такой Элиан в сюжете?", "Загадочный мальчик-ученик и хранитель тайн аптеки", "Главный злодей", "Директор школы", "Брат Луции", 0],
+      ["Как зовут главного антагониста, охотящегося за аптекой?", "Себастьян Дюмон", "Феликс", "Леон", "Артур", 0],
+      ["Как называется заброшенное здание, которое находит Луция?", "Старая аптека ароматов", "Заброшенная мельница", "Старая башня", "Оранжерея Дюмона", 0],
+      ["Что хранится в волшебной аптеке?", "Уникальные эссенции и духи с магическими свойствами", "Золотые монеты", "Старинные книги заклинаний", "Карты сокровищ", 0],
+      ["Что такое «золотистый дым/туман» в книгах?", "Видимый след от применения волшебных ароматов", "Ядовитый газ", "Обычный туман Гейдельберга", "Пыль от старых книг", 0],
+      ["Какое свойство имеет «запах страха»?", "Вызывает сильный парализующий страх у вдохнувшего", "Дарит храбрость", "Усыпляет", "Делает невидимым", 0],
+      ["Как зовут кота семьи/питомца Луции?", "Феликс", "Бенни", "Матс", "Оскар", 0],
+      ["Кто такая Ширли в поместье Альвенштейнов?", "Призрак-горничная, обитающая в доме", "Директриса школы", "Мать Луции", "Агент Дюмона", 0],
+      ["В каком возрасте Луция узнаёт тайну семейной аптеки?", "В 12–13 лет", "В 6 лет", "В 18 лет", "В 25 лет", 0],
+      ["Как называется вторая книга цикла?", "«Кража в Париже»", "«Тайна старинной аптеки»", "«Сокровище в 1000 ароматов»", "«Заговор духов»", 0],
+      ["В какой город отправляется Луция во второй книге?", "Париж", "Лондон", "Вена", "Рим", 0],
+      ["Что такое «резонанс ароматов»?", "Способность духов усиливать друг друга при смешивании", "Взрыв колбы", "Запах озона", "Эхо в поместье", 0],
+      ["Какое правило безопасности действует при смешивании опасных эссенций?", "Опасные пары могут вызвать взрыв или ядовитый туман", "Их можно пить", "Они становятся безвредными", "Их нельзя нюхать", 0],
+      ["Как называется третья книга серии?", "«Сокровище в 1000 ароматов»", "«Кража в Париже»", "«Тайна старой башни»", "«Поединок духов»", 0],
+      ["Кто помогает Луции в противостоянии с людьми Дюмона?", "Матс, Бенни и Элиан", "Только взрослые", "Полиция Парижа", "Торговец антиквариатом", 0],
+      ["Какое растение/цветок часто фигурирует в рецептах?", "Лаванда, роза и редкие тропические цветы", "Только кактусы", "Полынь", "Подсолнух", 0],
+      ["Какую роль играет запах лаванды в семейной аптеке?", "Успокаивающий и защитный компонент многих снадобий", "Яд", "Взрывчатка", "Краска", 0],
+      ["Что происходит с теми, кто злоупотребляет эссенциями без меры?", "Ароматы могут подчинить волю или навредить здоровью", "Получают бессмертие", "Становятся богатыми", "Ничего", 0],
+      ["Кто владел аптекой до семьи Луции / создал первые духи?", "Древние мастера-парфюмеры и предки Альвенштейнов", "Себастьян Дюмон", "Ширли", "Матс", 0],
+      ["Какой аромат позволяет влиять на восприятие и скрывать присутствие?", "Аромат невидимости / отвода глаз", "Аромат страха", "Аромат смеха", "Аромат сна", 0],
+      ["Как называется четвёртая книга цикла?", "«Тайна старой башни»", "«Кража в Париже»", "«Конец аптеки»", "«Первый вдох»", 0],
+      ["Как называется пятая (заключительная) книга цикла?", "«Поединок духов»", "«Сокровище в 1000 ароматов»", "«Тайна старинной аптеки»", "«Возвращение в Париж»", 0],
+      ["Какая главная ценность аптеки для Дюмона и злодеев?", "Власть над людьми через управление чувствами и страхами с помощью запахов", "Золото в подвале", "Старинные картины", "Рецепт обычных духов", 0],
+      ["Кем в итоге становится Луция по отношению к аптеке?", "Полноправной хранительницей и продолжательницей дела семьи", "Продавщицей", "Обычным школьником без тайны", "Пленницей Дюмона", 0]
+    ]
+  },
+
+  roblox: {
+    name: "Roblox",
+    badge: "Roblox Corp. • Платформа и Studio",
+    subtitle: "30 вопросов выше среднего: история платформы, Roblox Studio, Luau, Robux/Tix и культовые плейсы.",
+    bannerUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80",
+    logoUrl: "",
+    tabSvg: '<svg viewBox="0 0 24 24"><g transform="rotate(-12 12 12)"><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff" stroke="#ff3b30" stroke-width="2"/><rect x="10" y="10" width="4" height="4" fill="#22252d"/></g></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="10" fill="#22252d" stroke="#ff3b30" stroke-width="3"/><g transform="rotate(-12 32 32)"><rect x="16" y="16" width="32" height="32" rx="4" fill="#e2e8f0" stroke="#00b2ff" stroke-width="2.5"/><rect x="27" y="27" width="10" height="10" fill="#22252d"/></g><text x="32" y="57" text-anchor="middle" font-family="Roboto,sans-serif" font-weight="900" font-size="9" fill="#fff">ROBLOX</text></svg>',
+    theme: { bg:"#16181d", bgPanel:"#22252d", bgCard:"#2d313b", text:"#ffffff", muted:"#b0b7c3", accent:"#ff3b30", accent2:"#00b2ff", border:"#3e4350", font:"'Roboto', sans-serif", radius:"6px" },
+    ranks: [
+      { min:0, name:"Нуб в классической майке", desc:"Лор-уровень: Вы только зашли на сервер и кричите «дай робуксов»." },
+      { min:9, name:"Строитель Оби (Obby Master)", desc:"Лор-уровень: Уверенно проходите Tower of Hell и знаете классические игры." },
+      { min:16, name:"Скриптер Luau / Геймдизайнер", desc:"Лор-уровень: Разбираетесь в R6/R15, DevEx и истории DynaBlocks." },
+      { min:23, name:"Легенда Blox Fruits & Jailbreak", desc:"Лор-уровень: Вы живёте в метавселенной Roblox с 2015 года и знаете всё." },
+      { min:28, name:"Архитектор Роблокс (Основатель уровня Баззуки)", desc:"Лор-уровень: Ваши знания платформы сопоставимы с самим Дэвидом Баззуки." }
+    ],
+    questions: [
+      ["В каком году состоялся официальный запуск Roblox?", "2006", "2004", "2010", "2012", 0],
+      ["Кто является основателем и генеральным директором Roblox?", "Дэвид Баззуки (David Baszucki)", "Маркус Персон", "Гейб Ньюэлл", "Илон Маск", 0],
+      ["Как изначально назывался проект Roblox до переименования?", "DynaBlocks / GoBlocks", "Roblox Studio", "Blocky", "BrickVerse", 0],
+      ["Какая внутриигровая валюта является основной?", "Robux", "V-Bucks", "Minecoins", "Tix", 0],
+      ["Какая валюта была отменена в 2016 году?", "Tickets (Tix)", "Robux", "Coins", "Gems", 0],
+      ["На каком языке программирования пишут скрипты в Roblox Studio?", "Lua (Luau)", "Python", "C++", "JavaScript", 0],
+      ["Как называется официальная среда разработки игр для Roblox?", "Roblox Studio", "Roblox Creator", "LuaEdit", "GameMaker", 0],
+      ["Что такое «Obby» в Roblox?", "Полоса препятствий (Obstacle Course)", "Босс-рейд", "Симулятор кликеров", "РП-сервер", 0],
+      ["В какой классической игре нужно работать в пиццерии и доставлять пиццу?", "Work at a Pizza Place", "Brookhaven RP", "Jailbreak", "Adopt Me!", 0],
+      ["В какой игре игроки выживают на островах при цунами и метеоритах?", "Natural Disaster Survival", "Doomspire Brickbattle", "Tower of Hell", "Blox Fruits", 0],
+      ["В какой игре преступники сбегают из тюрьмы, а полиция их ловит?", "Jailbreak", "Murder Mystery 2", "Adopt Me!", "Piggy", 0],
+      ["В какой игре нужно выращивать и выводить питомцев из яиц?", "Adopt Me!", "Blox Fruits", "Pet Simulator", "MeepCity", 0],
+      ["Как называется бесконечная башня с паркуром и исчезающими блоками?", "Tower of Hell", "Obby Tower", "Spire", "The Dropper", 0],
+      ["В какой игре ищут и едят дьявольские фрукты, качая силу?", "Blox Fruits", "Fruit Battlegrounds", "Anime Fighters", "King Legacy", 0],
+      ["Какая игра-симулятор городской жизни одна из самых посещаемых РП-игр?", "Brookhaven RP", "MeepCity", "Bloxburg (Welcome to Bloxburg)", "RoCitizens", 0],
+      ["В какой игре есть шериф, невинные игроки и убийца с ножом?", "Murder Mystery 2", "Jailbreak", "Piggy", "Spy", 0],
+      ["Как называются два типа стандартных аватаров по сборке тела?", "R6 и R15", "Classic и Modern", "Block и Mesh", "Old и New", 0],
+      ["Как называется программа обмена Robux на реальные деньги?", "DevEx (Developer Exchange)", "CashOut", "RobuxPay", "Creator Fund", 0],
+      ["Какая подписка пришла на смену Builders Club?", "Roblox Premium", "Roblox Plus", "Pro Pass", "Creator Club", 0],
+      ["Что означает аббревиатура UGC в Roblox?", "User Generated Content (контент от пользователей)", "Universal Game Core", "Ultra Graphics Catalog", "User Group Chat", 0],
+      ["Как называют новичка в стандартной цветной одежде?", "Noob", "Pro", "Admin", "Bacon Hair (бекон)", 0],
+      ["Как сейчас официально называют отдельные игры (плейсы) в Roblox?", "Experiences", "Maps", "Channels", "Apps", 0],
+      ["Что такое «Doomspire Brickbattle»?", "Классическая игра с разрушением башен и ракетницами", "Гонки на машинах", "Симулятор фермы", "Хоррор", 0],
+      ["Что такое «Tycoon» в жанрах Roblox?", "Экономический симулятор-строитель базы/фабрики", "Шутер", "Пазл", "Паркур", 0],
+      ["Какая игра авторства MiniToon стала вирусным хоррором?", "Piggy", "Five Nights at Freddy's", "Slender", "Granny", 0],
+      ["Что такое «Badge» в Roblox?", "Значок достижения на странице игры/профиля", "Валюта", "Тип аватара", "Плагин", 0],
+      ["Как называется проверка контента и модерация в Roblox?", "Moderation / Chat Filter", "Anti-Cheat", "Steam Guard", "Captcha", 0],
+      ["В каком году вышла первая версия Roblox на iOS?", "2012", "2006", "2016", "2019", 0],
+      ["Что такое «Group» в Roblox?", "Сообщество/группа игроков с общим магазином и ролью", "Отряд в шутере", "Папка с играми", "Чатовый канал", 0],
+      ["Какую роль играет валюта Robux в экосистеме?", "Покупка предметов, UGC, пропусков и оплата разработчикам", "Только для смены ника", "Только для чата", "Она запрещена", 0]
+    ]
+  },
+
+  blockblast: {
+    name: "Block Blast",
+    badge: "Hungry Studio • Головоломка 8x8",
+    subtitle: "30 вопросов выше среднего: сетка 8x8, комбо, паритет клеток, фигуры и стратегии.",
+    bannerUrl: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80",
+    logoUrl: "",
+    tabSvg: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="#00e5ff"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="#ffd60a"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#ffd60a"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="#00e5ff"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="12" fill="#122b54" stroke="#00e5ff" stroke-width="3"/><rect x="12" y="12" width="16" height="16" rx="3" fill="#00e5ff"/><rect x="32" y="12" width="16" height="16" rx="3" fill="#ffd60a"/><rect x="12" y="32" width="16" height="16" rx="3" fill="#ffd60a"/><rect x="32" y="32" width="16" height="16" rx="3" fill="#00e5ff"/><text x="32" y="58" text-anchor="middle" font-family="Comfortaa,cursive" font-weight="700" font-size="8" fill="#fff">BLAST</text></svg>',
+    theme: { bg:"#0b1d3a", bgPanel:"#122b54", bgCard:"#193b73", text:"#ffffff", muted:"#9ec5fe", accent:"#00e5ff", accent2:"#ffd60a", border:"#2554a3", font:"'Comfortaa', cursive", radius:"16px" },
+    ranks: [
+      { min:0, name:"Новичок 3x3", desc:"Лор-уровень: Поле 8x8 быстро забивается мусором, комбо ещё не собираются." },
+      { min:9, name:"Юный комбинатор", desc:"Лор-уровень: Знаете, что фигуры нельзя вращать, и держите центр пустым." },
+      { min:16, name:"Мастер линий и стриков", desc:"Лор-уровень: Уверенно делаете двойные и тройные очистки рядов." },
+      { min:23, name:"Архитектор 8x8", desc:"Лор-уровень: Используете шахматный инвариант и планируете на 3 хода вперёд." },
+      { min:28, name:"Гроссмейстер Block Blast (Max Combo)", desc:"Лор-уровень: Ваш счёт в миллионах, а поле всегда чистое — идеальный резонанс блоков." }
+    ],
+    questions: [
+      ["Каков размер игрового поля в классическом режиме?", "8x8", "10x10", "7x7", "9x9", 0],
+      ["Сколько фигур предлагается на выбор за один ход?", "3", "2", "4", "1", 0],
+      ["Можно ли вращать фигуры в классическом режиме?", "Нет, фигуры даются в фиксированной ориентации", "Да, на 90 градусов", "Да, на 180", "Только зеркально", 0],
+      ["Что происходит при полном заполнении ряда?", "Ряд очищается и приносит очки", "Ряд блокируется", "Игра заканчивается", "Даётся бомба", 0],
+      ["Какая студия-разработчик создала Block Blast?", "Hungry Studio", "Supercell", "King", "Playrix", 0],
+      ["Какая фигура является самой крупной по площади (9 блоков)?", "Квадрат 3x3", "Линия 5x1", "Прямоугольник 2x3", "Уголок 3x3", 0],
+      ["Какая максимальная длина прямой линии-фигуры?", "5 блоков (1x5 / 5x1)", "4 блока", "6 блоков", "8 блоков", 0],
+      ["Что происходит, если ни одна из 3 фигур не помещается на поле?", "Игра заканчивается (Game Over)", "Поле очищается", "Даётся вторая попытка", "Фигуры заменяются", 0],
+      ["Что такое «Combo» в Block Blast?", "Бонусный множитель за очистку линий несколько ходов подряд", "Слияние двух фигур", "Ускорение падения", "Очистка центра", 0],
+      ["Как называется очистка всех 64 клеток поля одновременно?", "Perfect Clear / Идеальная очистка", "Mega Blast", "Full House", "Grid Reset", 0],
+      ["Почему на поле 8x8 важна шахматная раскраска (инвариант чётности)?", "Она помогает балансировать фигуры разной чётности и не оставлять мёртвых одиночных дыр", "Она даёт двойные очки", "Без неё не работает звук", "Она ускоряет комбо", 0],
+      ["Что такое «дыра» (hole) в стратегии?", "Изолированная пустая клетка, которую сложно закрыть фигурами", "Бонусная клетка", "Взрывной блок", "Центр поля", 0],
+      ["В каком режиме есть уровни, препятствия и специальные бомбы/ракеты?", "Adventure Mode", "Classic Mode", "VS Mode", "Zen Mode", 0],
+      ["Можно ли играть в Block Blast без интернета?", "Да, классический режим работает оффлайн", "Нет, нужен постоянный онлайн", "Только за донат", "Только в браузере", 0],
+      ["Какую форму имеет фигура «L-тетрамино/пентамино»?", "Уголок из 3-5 блоков", "Круг", "Ромб", "Крест", 0],
+      ["Сколько блоков содержит прямоугольник 2x3?", "6", "4", "5", "8", 0],
+      ["Что происходит с очками при очистке 2 или 3 линий одним ходом?", "Начисляется повышенный бонус и активируется стрик", "Очки не начисляются", "Сгорает 100 очков", "Игра ставится на паузу", 0],
+      ["Где безопаснее всего оставлять свободное пространство для фигур 3x3?", "В центре и вдоль краёв без дробления поля", "В четырёх углах по 1 клетке", "Только в верхнем ряду", "Нигде", 0],
+      ["Что такое «Daily Challenge» в Block Blast?", "Ежедневное задание/режим с наградой", "Ежедневный бан", "Сброс рекорда", "Турнир на вылет", 0],
+      ["Как называется таблица рекордов игроков?", "Leaderboard", "Chat", "Shop", "Inventory", 0],
+      ["Какой цвет преобладает в оформлении классической темы?", "Сине-голубая неоновая сетка с яркими блоками", "Чёрно-белый", "Красный", "Розовый", 0],
+      ["Есть ли в Block Blast фигура в форме буквы «Т»?", "Да, Т-образная фигура из 4-5 блоков", "Нет, только квадраты", "Только в Adventure", "Отменена в 2023", 0],
+      ["Почему нельзя заполнять углы одиночными мелкими блоками в начале игры?", "Это лишает манёвра для длинных линий и больших квадратов", "За это штраф", "Углы нельзя трогать", "Это снижает уровень", 0],
+      ["Что такое «Streak» в статистике?", "Серия результативных очисток подряд", "Количество реклам", "Скорость клика", "Уровень сложности", 0],
+      ["Какой тип фигур позволяет быстро чистить несколько рядов?", "Длинные линии 1x4/1x5 и квадраты 2x2/3x3", "Одиночные блоки 1x1", "Только уголки 2x2", "Диагонали", 0],
+      ["Что дают за просмотр рекламного ролика/бустеров?", "Дополнительную жизнь, подсказку или замену фигур", "Удаление аккаунта", "Сброс поля", "Меню настроек", 0],
+      ["Сколько клеток всего на поле 8x8?", "64", "81", "49", "100", 0],
+      ["Какой жанр у Block Blast?", "Головоломка / Block Puzzle", "Шутер", "Гонки", "Стратегия в реальном времени", 0],
+      ["Какая тактика считается главной ошибкой новичков?", "Хаотичная расстановка без учёта будущих фигур и завал центра", "Очистка краёв", "Планирование 3 фигур", "Сохранение центра", 0],
+      ["Что произойдёт после очистки линии во время комбо-серии?", "Множитель очков увеличится на следующем ходу", "Очки обнулятся", "Фигуры станут больше", "Поле уменьшится", 0]
+    ]
+  },
+
+  brawlstars: {
+    name: "Brawl Stars",
+    badge: "Supercell • Лор Starr Park",
+    subtitle: "30 вопросов выше среднего: лор Starr Park, редкости, гаджеты, гиперзаряды, режимы и механики.",
+    bannerUrl: "https://images.unsplash.com/photo-1579373903781-fd5c0c30c4cd?auto=format&fit=crop&w=1200&q=80",
+    logoUrl: "",
+    tabSvg: '<svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 16.5,13.5 18.5,21 12,16.5 5.5,21 7.5,13.5 2,9 9,9" fill="#ffd60a" stroke="#ff2a85" stroke-width="1.5"/></svg>',
+    logoFallback: '<svg viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="10" fill="#271946" stroke="#ffd60a" stroke-width="3"/><polygon points="32,10 37,23 51,23 40,32 44,46 32,38 20,46 24,32 13,23 27,23" fill="#ffd60a" stroke="#ff2a85" stroke-width="2.5"/><circle cx="27" cy="29" r="2.5" fill="#271946"/><circle cx="37" cy="29" r="2.5" fill="#271946"/><text x="32" y="57" text-anchor="middle" font-family="Russo One,sans-serif" font-size="8" fill="#ffd60a">BRAWL</text></svg>',
+    theme: { bg:"#18102b", bgPanel:"#271946", bgCard:"#362364", text:"#ffffff", muted:"#c3b1e1", accent:"#ffd60a", accent2:"#ff2a85", border:"#4f378b", font:"'Russo One', sans-serif", radius:"10px" },
+    ranks: [
+      { min:0, name:"Посетитель Starr Park", desc:"Лор-уровень: Вы только купили билет в парк и не знаете, куда делся Мистер Лоуренс." },
+      { min:9, name:"Боец Трофейной дороги", desc:"Лор-уровень: Знаете базовые режимы (Gem Grab, Brawl Ball) и редкости бойцов." },
+      { min:16, name:"Мастер Ранговой лиги (Мифик+)", desc:"Лор-уровень: Разбираетесь в 2 гаджетах, 2 звёздных силах и комбо в Heist/Knockout." },
+      { min:23, name:"Хранитель Гиперзаряда", desc:"Лор-уровень: Знаете глубокий лор Starr Park (Kaze, Чак, Эдгар, Кольт) и мету 11 уровня силы." },
+      { min:28, name:"Директор Тайн Starr Park (Легенда Brawl Stars)", desc:"Лор-уровень: Вы раскрыли заговор парка и владеете каждым бойцом на уровне Мастерс." }
+    ],
+    questions: [
+      ["Какая компания разрабатывает Brawl Stars?", "Supercell", "Riot Games", "Epic Games", "Moonton", 0],
+      ["В каком году состоялся глобальный релиз Brawl Stars?", "2018", "2015", "2020", "2016", 0],
+      ["Как называется тематический парк, вокруг которого строится лор?", "Starr Park", "Brawl Land", "Super Park", "Boxwood", 0],
+      ["Кто основал/создал Starr Park согласно лору?", "Мистер Лоуренс / Kaze (в лоре заговора)", "Кольт", "Спайк", "Брок", 0],
+      ["Какой максимальный уровень силы (Power Level) у бойца?", "11", "9", "10", "12", 0],
+      ["Как называется особая способность на 11 уровне силы?", "Гиперзаряд (Hypercharge)", "Мега-гаджет", "Супер-сила", "Мутация", 0],
+      ["Сколько гаджетов может иметь один боец после всех обновлений?", "2", "1", "3", "4", 0],
+      ["Сколько звёздных сил доступно у бойца?", "2", "1", "3", "5", 0],
+      ["Расположите редкости бойцов от низшей к высшей:", "Rare -> Super Rare -> Epic -> Mythic -> Legendary", "Common -> Epic -> Rare", "Legendary -> Rare", "Mythic -> Rare", 0],
+      ["Какой боец-кактус является одним из первых легендарных?", "Spike", "Crow", "Leon", "Sandy", 0],
+      ["Какой боец-гробовщик с лопатой может перепрыгивать препятствия?", "Mortis", "Edgar", "Bull", "Darryl", 0],
+      ["Какой боец-робот стреляет осколками от стен?", "Rico", "Barley", "Darryl", "Carl", 0],
+      ["Какой боец-скелет играет на гитаре и лечит союзников?", "Poco", "Bo", "Emz", "Frank", 0],
+      ["Какой боец-пингвин управляет роботом?", "Mr. P", "Tick", "Sprout", "Surge", 0],
+      ["Какой боец-обезьянка прыгает на врагов с бананом?", "Mico", "Darryl", "Fang", "Chester", 0],
+      ["Какой боец-самурай с мечом вышел в 2024 году?", "Kenji", "Fang", "Edgar", "Bibi", 0],
+      ["Какой боец-дракон с огненным дыханием появился в игре?", "Draco", "Spike", "Amber", "Charlie", 0],
+      ["Какой боец-призрак/тень в капюшоне атакует издалека?", "Shade", "Otis", "Cordelius", "Lily", 0],
+      ["В каком режиме сражаются 10 игроков на выживание?", "Showdown", "Bounty", "Knockout", "Heist", 0],
+      ["В каком режиме цель — забить больше голов мячом?", "Brawl Ball", "Hot Zone", "Gem Grab", "Siege", 0],
+      ["В каком режиме нужно взломать/защитить сейф?", "Heist", "Siege", "Payload", "Knockout", 0],
+      ["В каком режиме команды собирают 10 кристаллов и удерживают их?", "Gem Grab", "Hot Zone", "Bounty", "Duels", 0],
+      ["В каком режиме нужно удерживать контроль над зонами?", "Hot Zone", "Heist", "Brawl Ball", "Showdown", 0],
+      ["В каком режиме начисляются звёзды за убийства, а лидер отмечен звездой?", "Bounty", "Knockout", "Gem Grab", "Siege", 0],
+      ["Какой режим требует собирать болты и запускать робота в атаку?", "Siege", "Heist", "Wipeout", "Payload", 0],
+      ["Кто из бойцов является директором/работником отеля и связан с лором?", "Gale", "Griff", "Colette", "Ash", 0],
+      ["Какая фанатка бойцов одержима Эдгаром и Кольтом?", "Colette", "Piper", "Bibi", "Mandy", 0],
+      ["Что такое «Star Drops» (Звёздные дропы)?", "Награды/косметика и ресурсы за прогресс", "Валюта для покупки парка", "Режим 5x5", "Скины за гемы", 0],
+      ["Что дают аксессуары «Gears» (Снаряжение)?", "Пассивные бонусы (урон, скорость, щит, здоровье, зрение, перезарядка)", "Меняют основную атаку", "Дают второй гаджет", "Ускоряют вход в игру", 0],
+      ["Кто скрывается за тайной создания Starr Park и исчезновения посетителей?", "Kaze / силы парка и аномалии", "Кольт", "Спайк", "Брок", 0]
+    ]
+  }
+};
+
+const state = {};
+let currentKey = "rust";
+
+Object.keys(QUIZZES).forEach(key => {
+  state[key] = {
+    selected: new Array(QUIZZES[key].questions.length).fill(-1),
+    finished: false
+  };
+});
+
+function buildTabs() {
+  const bar = document.getElementById("tabsBar");
+  bar.innerHTML = "";
+  Object.keys(QUIZZES).forEach(key => {
+    const q = QUIZZES[key];
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (key === currentKey ? " active" : "");
+    btn.innerHTML = '<span class="tab-ico">' + (q.tabSvg || "") + '</span><span>' + q.name + '</span>';
+    btn.onclick = () => switchTab(key);
+    bar.appendChild(btn);
+  });
+}
+
+function applyVisuals(quiz) {
+  const bannerImg = document.getElementById("bannerImg");
+  const bannerFallback = document.getElementById("bannerFallback");
+  const logoImg = document.getElementById("logoImg");
+  const logoFallback = document.getElementById("logoFallback");
+
+  bannerFallback.style.display = "none";
+  bannerFallback.innerHTML = "";
+  bannerImg.style.display = "block";
+  if (quiz.bannerUrl) {
+    bannerImg.onerror = function() {
+      bannerImg.style.display = "none";
+      bannerFallback.style.display = "flex";
+      bannerFallback.innerHTML = '<svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + quiz.theme.accent + '"/><stop offset="100%" stop-color="' + quiz.theme.accent2 + '"/></linearGradient></defs><rect width="1200" height="200" fill="' + quiz.theme.bgCard + '"/><circle cx="200" cy="40" r="140" fill="url(#bgGrad)" opacity="0.35"/><circle cx="1000" cy="180" r="160" fill="url(#bgGrad)" opacity="0.3"/><path d="M0 160 Q300 60 600 140 T1200 100 V200 H0 Z" fill="' + quiz.theme.bgPanel + '" opacity="0.65"/></svg>';
+    };
+    bannerImg.src = quiz.bannerUrl;
+  } else {
+    bannerImg.style.display = "none";
+    bannerFallback.style.display = "flex";
+    bannerFallback.innerHTML = '<svg viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="200" fill="' + quiz.theme.bgCard + '"/><circle cx="250" cy="100" r="150" fill="' + quiz.theme.accent + '" opacity="0.3"/><circle cx="950" cy="100" r="150" fill="' + quiz.theme.accent2 + '" opacity="0.3"/></svg>';
+  }
+
+  logoFallback.style.display = "none";
+  logoFallback.innerHTML = quiz.logoFallback || "";
+  logoImg.style.display = "block";
+  if (quiz.logoUrl) {
+    logoImg.onerror = function() {
+      logoImg.style.display = "none";
+      logoFallback.style.display = "flex";
+    };
+    logoImg.src = quiz.logoUrl;
+  } else {
+    logoImg.style.display = "none";
+    logoFallback.style.display = "flex";
+  }
+}
+
+function switchTab(key) {
+  currentKey = key;
+  buildTabs();
+  const quiz = QUIZZES[key];
+  applyTheme(quiz.theme);
+  applyVisuals(quiz);
+  document.getElementById("quizBadge").textContent = quiz.badge || "Квиз • 30 вопросов";
+  renderQuiz();
+}
+
+function applyTheme(t) {
+  const r = document.documentElement;
+  r.style.setProperty("--bg", t.bg);
+  r.style.setProperty("--bg-panel", t.bgPanel);
+  r.style.setProperty("--bg-card", t.bgCard);
+  r.style.setProperty("--text", t.text);
+  r.style.setProperty("--muted", t.muted);
+  r.style.setProperty("--accent", t.accent);
+  r.style.setProperty("--accent2", t.accent2);
+  r.style.setProperty("--border", t.border);
+  r.style.setProperty("--font", t.font);
+  r.style.setProperty("--radius", t.radius);
+}
+
+function renderQuiz() {
+  const quiz = QUIZZES[currentKey];
+  const st = state[currentKey];
+  document.getElementById("quizTitle").textContent = quiz.name;
+  document.getElementById("quizSubtitle").textContent = quiz.subtitle;
+
+  const container = document.getElementById("questionsContainer");
+  container.innerHTML = "";
+
+  quiz.questions.forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+
+    const title = document.createElement("div");
+    title.className = "q-title";
+    title.innerHTML = '<span class="q-num">' + (idx + 1) + '.</span>' + q[0];
+    card.appendChild(title);
+
+    const opts = document.createElement("div");
+    opts.className = "options";
+
+    const letters = ["A", "B", "C", "D"];
+    for (let i = 0; i < 4; i++) {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = letters[i] + ") " + q[i + 1];
+
+      if (st.selected[idx] === i) btn.classList.add("selected");
+
+      if (st.finished) {
+        if (i === q[5]) btn.classList.add("correct");
+        else if (st.selected[idx] === i && i !== q[5]) btn.classList.add("wrong");
+      }
+
+      btn.onclick = () => {
+        if (st.finished) return;
+        st.selected[idx] = i;
+        renderQuiz();
+      };
+      opts.appendChild(btn);
+    }
+    card.appendChild(opts);
+    container.appendChild(card);
+  });
+
+  updateProgress();
+
+  const resBox = document.getElementById("resultBox");
+  if (st.finished) {
+    showResults();
+  } else {
+    resBox.style.display = "none";
+  }
+}
+
+function updateProgress() {
+  const st = state[currentKey];
+  const total = QUIZZES[currentKey].questions.length;
+  const answered = st.selected.filter(v => v !== -1).length;
+  document.getElementById("progressText").textContent = "Отвечено: " + answered + " / " + total;
+  document.getElementById("progressBar").style.width = ((answered / total) * 100) + "%";
+}
+
+function finishQuiz() {
+  const st = state[currentKey];
+  const total = QUIZZES[currentKey].questions.length;
+  const answered = st.selected.filter(v => v !== -1).length;
+  if (answered < total) {
+    if (!confirm("Вы ответили только на " + answered + " из " + total + " вопросов. Всё равно завершить квиз?")) return;
+  }
+  st.finished = true;
+  renderQuiz();
+  document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
+}
+
+function resetCurrentQuiz() {
+  const total = QUIZZES[currentKey].questions.length;
+  state[currentKey] = {
+    selected: new Array(total).fill(-1),
+    finished: false
+  };
+  renderQuiz();
+}
+
+function showResults() {
+  const quiz = QUIZZES[currentKey];
+  const st = state[currentKey];
+  const total = quiz.questions.length;
+  let correct = 0;
+  quiz.questions.forEach((q, idx) => {
+    if (st.selected[idx] === q[5]) correct++;
+  });
+  const pct = Math.round((correct / total) * 100);
+
+  let rankObj = quiz.ranks[0];
+  for (const r of quiz.ranks) {
+    if (correct >= r.min) rankObj = r;
+  }
+
+  document.getElementById("resScore").textContent = correct + " / " + total + " (" + pct + "%)";
+  document.getElementById("resRank").textContent = "Уровень лора: " + rankObj.name;
+  document.getElementById("resDesc").textContent = rankObj.desc;
+  document.getElementById("resultBox").style.display = "block";
+}
+
+buildTabs();
+switchTab("rust");
+</script>
+</body>
+</html>
